@@ -345,7 +345,7 @@ public class POMAndProjectStructure {
      * To inspect the effective POM:
      *
      * mvn help:effective-pom
-     *
+     *       
      *
      * 14. PROPERTIES
      *

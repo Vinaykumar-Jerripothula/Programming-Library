@@ -812,7 +812,8 @@ public class SpringContainerAndBeans {
      * It works on bean definitions, not on normal
      * fully initialized bean instances.
      *
-     * Example use cases:
+     * Example use cases:     * Example use cases:
+
      *
      * - Modifying bean definition properties.
      * - Processing configuration metadata.

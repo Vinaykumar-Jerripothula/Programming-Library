@@ -1,0 +1,23 @@
+
+===============================================================================
+
+1.Crud with Dto's
+2.Crud without Dto's
+3.Model Mapper & MapStruct Basics
+4.Global Exception Handling
+5.Relationships             -----------------> now 
+6.Derived Query Methods
+7.JPQL
+8.Native Queries
+9.
+
+
+===============================================================================
+
+Review-1
+--------
+1. What .equals() return when we test across String , StringBuffer , StringBuilder with same value.
+2. Explain @SpringBootApplication
+3. 
+
+===============================================================================

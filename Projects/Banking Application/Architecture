@@ -1,0 +1,1128 @@
+# BankSphere – Complete Banking Microservices Architecture
+
+**Project Name:** BankSphere  
+**Project Type:** Banking Management System  
+**Architecture:** Microservices Architecture  
+**Design Approach:** Domain-Driven Design (DDD) and Service-Oriented Architecture  
+**Language:** Java 21  
+**Backend Framework:** Spring Boot  
+**Microservices Framework:** Spring Cloud  
+**Database:** PostgreSQL  
+**API Communication:** REST APIs  
+**Asynchronous Communication:** Apache Kafka  
+**Caching:** Redis  
+**Build Tool:** Maven  
+**Deployment:** Docker and Docker Compose  
+**Version Control:** Git and GitHub
+
+---
+
+# 1. PROJECT OBJECTIVE
+
+Develop a complete banking management platform using independently executable and deployable Spring Boot microservices.
+
+The system will support:
+
+- Customer registration and management.
+- KYC and identity verification.
+- User authentication and authorization.
+- Bank account management.
+- Deposits and withdrawals.
+- Money transfers.
+- Financial ledger management.
+- Beneficiary management.
+- Payment processing.
+- Loan applications and repayments.
+- Notifications and alerts.
+- Administrative operations.
+- Application monitoring and performance analysis.
+
+The primary objective is to develop an enterprise-style backend application while learning and implementing Spring Boot, Spring Cloud, distributed systems, database management, security, messaging, observability and deployment.
+
+**Architecture principle:** Every microservice must own a clearly defined business responsibility, its business logic and its data.
+
+---
+
+# 2. COMPLETE SYSTEM ARCHITECTURE
+
+## 2.1 Client Layer
+
+Applications that interact with BankSphere:
+
+- Customer Web Application.
+- Customer Mobile Application.
+- Bank Administration Dashboard.
+- Employee Portal.
+
+These applications communicate with the backend through the API Gateway.
+
+## 2.2 API Gateway Layer
+
+**Application:** API Gateway
+
+**Technology:** Spring Cloud Gateway
+
+Responsibilities:
+
+- Single entry point for external clients.
+- Request routing.
+- Request filtering.
+- Authentication integration.
+- Rate limiting.
+- Request validation at gateway level where appropriate.
+- Cross-origin configuration.
+- Centralized gateway-level logging.
+
+The API Gateway must not contain business logic belonging to individual services.
+
+## 2.3 Business Microservices Layer
+
+The platform consists of ten business microservices.
+
+1. Customer Service
+2. KYC Service
+3. User/Auth Service
+4. Account Service
+5. Ledger Service
+6. Transaction Service
+7. Beneficiary Service
+8. Payment Service
+9. Loan Service
+10. Notification Service
+
+## 2.4 Infrastructure Layer
+
+- Eureka Server – Service Discovery.
+- Config Server – Centralized Configuration.
+- Kafka – Asynchronous Messaging.
+- Redis – Caching.
+- PostgreSQL – Persistent Data Storage.
+
+## 2.5 Observability Layer
+
+- Spring Boot Actuator.
+- Micrometer.
+- Prometheus.
+- Grafana.
+- OpenTelemetry.
+- Centralized Logging.
+- Distributed Tracing.
+
+## 2.6 Deployment Layer
+
+- Docker.
+- Docker Compose.
+- GitHub Actions.
+- CI/CD.
+- Cloud Deployment.
+
+---
+
+# 3. BUSINESS MICROSERVICES – RESPONSIBILITIES AND BOUNDARIES
+
+## 3.1 CUSTOMER SERVICE
+
+**Purpose:** Manage customer profiles and personal information.
+
+### Responsibilities
+
+1. Customer Registration
+   - Register new customers.
+   - Generate unique customer IDs.
+   - Store personal information.
+   - Validate customer registration details.
+   - Prevent duplicate registrations using defined identifiers.
+
+2. Customer Profile Management
+   - Retrieve customer profiles.
+   - Update customer information.
+   - Update email and mobile number.
+   - Maintain personal information.
+
+3. Address Management
+   - Maintain residential addresses.
+   - Maintain communication addresses.
+   - Support multiple addresses.
+   - Update and retrieve addresses.
+
+4. Customer Information Management
+   - Maintain date of birth.
+   - Maintain contact information.
+   - Maintain permitted personal information.
+   - Track customer profile changes.
+
+5. Customer Status Management
+   - Activate customers.
+   - Suspend customers.
+   - Deactivate customers.
+   - Track status changes.
+
+6. Customer Search
+   - Search by customer ID.
+   - Search by customer name.
+   - Search by email.
+   - Search by mobile number.
+   - Filter by customer status.
+   - Pagination and sorting.
+
+7. Customer Audit Management
+   - Creation timestamps.
+   - Modification timestamps.
+   - Profile change history.
+
+### Out of Scope
+
+- Bank account creation.
+- Account balance management.
+- Deposits and withdrawals.
+- Financial transactions.
+- Login and JWT generation.
+- Loan processing.
+- Payment execution.
+
+### Initial Entities
+
+- Customer
+- Address
+- CustomerAudit
+
+### Database
+
+customer_db
+
+---
+
+## 3.2 KYC SERVICE
+
+**Purpose:** Manage Know Your Customer verification.
+
+### Responsibilities
+
+- Create verification requests.
+- Maintain identity document references.
+- Maintain document types.
+- Track verification status.
+- Approve or reject verification requests.
+- Maintain verification history.
+- Track verification expiry.
+- Handle document review workflows.
+- Integrate with external verification providers when available.
+
+### Out of Scope
+
+- Customer profile ownership.
+- Account management.
+- Financial transactions.
+- Authentication.
+
+### Initial Entities
+
+- Verification
+- IdentityDocument
+- VerificationHistory
+
+### Database
+
+kyc_db
+
+---
+
+## 3.3 USER / AUTH SERVICE
+
+**Purpose:** Manage application identities, authentication and authorization.
+
+### Responsibilities
+
+- User registration.
+- Login and logout.
+- Password hashing.
+- Password reset.
+- JWT access token generation.
+- Refresh token management.
+- Role management.
+- Permission management.
+- Authentication and authorization support.
+- User account activation and deactivation.
+
+### Out of Scope
+
+- Customer profile management.
+- Bank account management.
+- Financial transaction processing.
+- Loan processing.
+
+### Initial Entities
+
+- User
+- Role
+- Permission
+- RefreshToken
+
+### Database
+
+user_db
+
+---
+
+## 3.4 ACCOUNT SERVICE
+
+**Purpose:** Manage bank accounts and their lifecycle.
+
+### Responsibilities
+
+- Savings account creation.
+- Current account creation.
+- Account number generation.
+- Account type management.
+- Account ownership references.
+- Account activation.
+- Account freezing.
+- Account closure.
+- Account status management.
+- Account information retrieval.
+- Account eligibility checks.
+
+### Out of Scope
+
+- Customer registration.
+- Login.
+- Transaction execution.
+- Financial ledger posting.
+- Loan approval.
+
+### Initial Entities
+
+- BankAccount
+- AccountType
+- AccountStatus
+
+### Database
+
+account_db
+
+---
+
+## 3.5 LEDGER SERVICE
+
+**Purpose:** Maintain authoritative financial records.
+
+This is one of the most critical services in the banking architecture.
+
+### Responsibilities
+
+- Maintain ledger accounts.
+- Record debit entries.
+- Record credit entries.
+- Maintain journal entries.
+- Implement double-entry bookkeeping.
+- Maintain financial posting records.
+- Calculate or maintain balance projections.
+- Support reconciliation.
+- Support reversal and adjustment entries.
+- Preserve financial auditability.
+
+### Out of Scope
+
+- Customer profile management.
+- Customer login.
+- Account lifecycle management.
+- Notification delivery.
+- Direct external payment processing.
+
+### Initial Entities
+
+- LedgerAccount
+- JournalEntry
+- LedgerPosting
+
+### Database
+
+ledger_db
+
+### Important Rules
+
+- Every posted journal must balance.
+- Posted financial entries must not be silently overwritten.
+- Corrections must use reversal or adjustment entries.
+- Financial postings must be protected by database transaction boundaries.
+- Ledger operations must be idempotent.
+
+---
+
+## 3.6 TRANSACTION SERVICE
+
+**Purpose:** Coordinate banking transactions and their workflows.
+
+### Responsibilities
+
+1. Deposit requests.
+2. Withdrawal requests.
+3. Internal account transfers.
+4. Transaction initiation.
+5. Transaction status management.
+6. Transaction history.
+7. Transaction references.
+8. Duplicate request prevention.
+9. Transaction failure handling.
+10. Retry workflows.
+11. Coordination with Account Service.
+12. Coordination with Ledger Service.
+13. Publishing transaction events.
+
+### Out of Scope
+
+- Customer profile management.
+- Account lifecycle ownership.
+- Direct modification of Ledger Service database.
+- Notification delivery.
+
+### Initial Entities
+
+- Transaction
+- TransferRequest
+- TransactionStatus
+
+### Database
+
+transaction_db
+
+### Important Rules
+
+- Use idempotency keys.
+- Handle concurrent transactions.
+- Validate account eligibility.
+- Maintain transaction states.
+- Ensure debit and credit postings are consistent.
+- Handle failed and reversed transactions.
+- Use Saga and outbox patterns where appropriate.
+
+---
+
+## 3.7 BENEFICIARY SERVICE
+
+**Purpose:** Manage recipients for banking transfers.
+
+### Responsibilities
+
+- Add beneficiaries.
+- Update beneficiary information.
+- Delete beneficiaries.
+- Retrieve beneficiaries.
+- Verify beneficiary ownership.
+- Maintain beneficiary status.
+- Maintain beneficiary verification status.
+- Support beneficiary account references.
+
+### Out of Scope
+
+- Executing money transfers.
+- Account balance management.
+- Payment processing.
+- Customer registration.
+
+### Initial Entities
+
+- Beneficiary
+- BeneficiaryVerification
+
+### Database
+
+beneficiary_db
+
+---
+
+## 3.8 PAYMENT SERVICE
+
+**Purpose:** Manage payment processing and external payment integrations.
+
+### Responsibilities
+
+- Initiate payment requests.
+- Process payment workflows.
+- Maintain payment status.
+- Generate payment references.
+- Integrate external payment providers.
+- Handle payment callbacks.
+- Handle failed payments.
+- Maintain payment attempts.
+- Support payment reconciliation.
+- Coordinate payment-related financial postings.
+
+### Out of Scope
+
+- Customer profile ownership.
+- Account lifecycle management.
+- Direct ledger database manipulation.
+- Authentication ownership.
+
+### Initial Entities
+
+- Payment
+- PaymentMethod
+- PaymentAttempt
+
+### Database
+
+payment_db
+
+---
+
+## 3.9 LOAN SERVICE
+
+**Purpose:** Manage the complete loan lifecycle.
+
+### Responsibilities
+
+- Loan application.
+- Loan type management.
+- Eligibility assessment.
+- Loan application review.
+- Loan approval and rejection.
+- Interest calculation.
+- Loan disbursement coordination.
+- Repayment schedule generation.
+- Outstanding loan tracking.
+- Repayment processing coordination.
+- Loan status management.
+
+### Out of Scope
+
+- Customer registration.
+- Bank account creation.
+- Direct account balance modification.
+- Authentication.
+
+### Initial Entities
+
+- Loan
+- LoanApplication
+- RepaymentSchedule
+- Repayment
+
+### Database
+
+loan_db
+
+---
+
+## 3.10 NOTIFICATION SERVICE
+
+**Purpose:** Deliver customer and operational notifications.
+
+### Responsibilities
+
+- Email notifications.
+- SMS notifications.
+- Transaction alerts.
+- Deposit notifications.
+- Withdrawal notifications.
+- Transfer notifications.
+- Payment status notifications.
+- Loan application notifications.
+- Notification templates.
+- Delivery status.
+- Failed notification retries.
+- Asynchronous notification processing.
+
+### Out of Scope
+
+- Executing transactions.
+- Modifying customer profiles.
+- Managing account balances.
+- Approving loans.
+
+### Initial Entities
+
+- Notification
+- NotificationTemplate
+- DeliveryAttempt
+
+### Database
+
+notification_db
+
+---
+
+# 4. INFRASTRUCTURE APPLICATIONS
+
+## 4.1 API Gateway
+
+Technology: Spring Cloud Gateway
+
+Responsibilities:
+
+- External request routing.
+- Service routing.
+- Request filtering.
+- Authentication integration.
+- Rate limiting.
+- Gateway-level logging.
+
+## 4.2 Service Discovery
+
+Technology: Netflix Eureka
+
+Responsibilities:
+
+- Register microservices.
+- Maintain service instances.
+- Discover service locations.
+- Support dynamic service communication.
+- Work with load balancing.
+
+## 4.3 Config Server
+
+Technology: Spring Cloud Config
+
+Responsibilities:
+
+- Centralized configuration.
+- Environment-specific configuration.
+- Shared configuration management.
+- Externalized application properties.
+
+Secrets must be managed separately through an appropriate secrets-management solution.
+
+---
+
+# 5. DATABASE ARCHITECTURE
+
+Database technology: PostgreSQL.
+
+Each business service owns a separate database.
+
+| Service | Database |
+|---|---|
+| Customer Service | customer_db |
+| KYC Service | kyc_db |
+| User/Auth Service | user_db |
+| Account Service | account_db |
+| Ledger Service | ledger_db |
+| Transaction Service | transaction_db |
+| Beneficiary Service | beneficiary_db |
+| Payment Service | payment_db |
+| Loan Service | loan_db |
+| Notification Service | notification_db |
+
+Initially, all databases may run on one PostgreSQL server.
+
+Each service must access only its own database.
+
+Other services must obtain information through APIs or messaging.
+
+---
+
+# 6. INITIAL DOMAIN ENTITY ARCHITECTURE
+
+| Service | Main Entities |
+|---|---|
+| Customer | Customer, Address, CustomerAudit |
+| KYC | Verification, IdentityDocument, VerificationHistory |
+| User/Auth | User, Role, Permission, RefreshToken |
+| Account | BankAccount, AccountType, AccountStatus |
+| Ledger | LedgerAccount, JournalEntry, LedgerPosting |
+| Transaction | Transaction, TransferRequest, TransactionStatus |
+| Beneficiary | Beneficiary, BeneficiaryVerification |
+| Payment | Payment, PaymentMethod, PaymentAttempt |
+| Loan | Loan, LoanApplication, RepaymentSchedule, Repayment |
+| Notification | Notification, NotificationTemplate, DeliveryAttempt |
+
+Entity attributes, database constraints, relationships and indexes will be designed separately before implementing each service.
+
+Cross-service relationships will use identifiers rather than direct JPA relationships across databases.
+
+---
+
+# 7. SERVICE COMMUNICATION ARCHITECTURE
+
+## 7.1 Synchronous Communication
+
+Technologies:
+
+- REST APIs.
+- Spring WebClient.
+- Spring Cloud OpenFeign.
+- Spring Cloud Gateway.
+- Eureka Service Discovery.
+- Spring Cloud LoadBalancer.
+
+Use cases:
+
+- Retrieve customer information.
+- Validate account information.
+- Check beneficiary details.
+- Retrieve loan information.
+- Perform request-response operations.
+
+## 7.2 Asynchronous Communication
+
+Technology:
+
+- Apache Kafka.
+- Spring for Apache Kafka.
+
+Use cases:
+
+- Transaction completed events.
+- Payment completed events.
+- Loan status updates.
+- Notification processing.
+- Audit events.
+- Independent event consumers.
+
+## 7.3 Event Examples
+
+- CustomerRegistered
+- CustomerUpdated
+- KycVerificationCompleted
+- AccountCreated
+- AccountFrozen
+- TransactionInitiated
+- TransactionCompleted
+- TransactionFailed
+- PaymentCompleted
+- LoanApproved
+- NotificationRequested
+
+Events must have versioned contracts and appropriate identifiers, timestamps and correlation IDs.
+
+---
+
+# 8. FINANCIAL TRANSACTION ARCHITECTURE
+
+Example: A customer transfers ₹5,000 from Account A to Account B.
+
+### Workflow
+
+1. Client submits a transfer request.
+2. API Gateway routes it to Transaction Service.
+3. Transaction Service validates the request.
+4. Idempotency checks prevent duplicate processing.
+5. Account Service verifies account eligibility.
+6. Transaction Service coordinates the financial operation.
+7. Ledger Service records balanced debit and credit postings.
+8. Transaction Service updates its workflow status.
+9. Successful events are published.
+10. Notification Service consumes the event and sends notifications.
+
+### Financial Engineering Concepts
+
+- ACID transactions.
+- Double-entry bookkeeping.
+- Immutable journal entries.
+- Debit and credit posting.
+- Idempotency.
+- Optimistic locking.
+- Pessimistic locking.
+- Transaction state machines.
+- Transactional outbox.
+- Saga pattern.
+- Compensating transactions.
+- Reconciliation.
+- Reversal entries.
+- Auditability.
+
+The design must ensure that a partial failure cannot silently leave an incorrect financial balance.
+
+---
+
+# 9. SECURITY ARCHITECTURE
+
+Technology: Spring Security and JWT.
+
+### Authentication
+
+- User registration.
+- Login.
+- Password hashing.
+- JWT access tokens.
+- Refresh tokens.
+- Token validation.
+- Token expiration.
+
+### Authorization
+
+Initial roles:
+
+- CUSTOMER
+- ADMIN
+- BANK_EMPLOYEE
+- LOAN_OFFICER
+- AUDITOR
+
+### Additional Security
+
+- Role-based access control.
+- Customer-level resource authorization.
+- API rate limiting.
+- HTTPS.
+- Sensitive-data masking.
+- Secrets management.
+- Service-to-service authentication.
+- Audit logging.
+- Secure error handling.
+
+Authorization must be enforced at the relevant business service, not only at the gateway.
+
+---
+
+# 10. CROSS-CUTTING SPRING BOOT CONCEPTS
+
+These concepts will be introduced across the appropriate services.
+
+| Concept | Implementation |
+|---|---|
+| CRUD | Customer, Account, Loan |
+| DTOs | Request and response objects |
+| ModelMapper | Runtime DTO mapping |
+| MapStruct | Compile-time DTO mapping |
+| Validation | Jakarta Bean Validation |
+| Global Exception Handling | @ControllerAdvice |
+| JPA | Entity persistence |
+| Relationships | One-to-One, One-to-Many, Many-to-One, Many-to-Many where appropriate |
+| Derived Queries | Spring Data JPA |
+| JPQL | Custom object-oriented queries |
+| Native SQL | Database-specific queries |
+| Transactions | @Transactional |
+| AOP | Custom aspects |
+| Logging | SLF4J and Logback |
+| Testing | JUnit 5 and Mockito |
+| Integration Testing | Spring Boot Test and Testcontainers |
+| API Documentation | Swagger / OpenAPI |
+| Health Monitoring | Spring Boot Actuator |
+| Metrics | Micrometer |
+| Performance Monitoring | Prometheus and Grafana |
+
+---
+
+# 11. RESILIENCE AND DISTRIBUTED SYSTEMS
+
+Technologies and patterns:
+
+- Resilience4j.
+- Circuit Breaker.
+- Retry.
+- Timeout.
+- Rate Limiting.
+- Bulkhead.
+- Fallback.
+- Load Balancing.
+- Service Discovery.
+- Saga Pattern.
+- Transactional Outbox.
+- Idempotent Consumers.
+- Dead Letter Queues.
+- Distributed Tracing.
+
+These will be applied where the architecture requires them.
+
+---
+
+# 12. LOGGING AND OBSERVABILITY
+
+## Logging
+
+- SLF4J.
+- Logback.
+- Structured Logging.
+- Correlation IDs.
+- Request Tracking.
+- Centralized Log Collection.
+- Sensitive-data masking.
+
+## Monitoring
+
+- Spring Boot Actuator.
+- Micrometer.
+- Prometheus.
+- Grafana.
+
+## Distributed Tracing
+
+- OpenTelemetry.
+- Trace IDs.
+- Span IDs.
+- Cross-service request tracing.
+
+## Performance Monitoring
+
+- API response time.
+- Database query performance.
+- JVM memory usage.
+- CPU usage.
+- Thread monitoring.
+- Error rates.
+- Request throughput.
+- Service availability.
+
+---
+
+# 13. CACHING ARCHITECTURE
+
+Technology: Redis.
+
+Potential use cases:
+
+- Frequently accessed reference data.
+- Customer read optimization where appropriate.
+- Account metadata caching.
+- Configuration caching.
+- Rate-limiting counters.
+- Short-lived verification data.
+
+Financial balances and transaction records must not rely on an uncontrolled or stale cache as their source of truth.
+
+---
+
+# 14. TESTING ARCHITECTURE
+
+Technologies:
+
+- JUnit 5.
+- Mockito.
+- Spring Boot Test.
+- MockMvc.
+- Testcontainers.
+- REST Assured where appropriate.
+
+Testing levels:
+
+1. Unit Testing.
+2. Repository Testing.
+3. Controller Testing.
+4. Service Testing.
+5. Integration Testing.
+6. API Testing.
+7. Contract Testing.
+8. End-to-End Testing.
+9. Performance Testing.
+10. Failure and Resilience Testing.
+
+---
+
+# 15. API ARCHITECTURE
+
+Initial API groups:
+
+| Service | Example Endpoint |
+|---|---|
+| Customer | POST /api/customers |
+| KYC | POST /api/kyc/verifications |
+| User/Auth | POST /api/auth/login |
+| Account | POST /api/accounts |
+| Ledger | GET /api/ledger/accounts/{id}/entries |
+| Transaction | POST /api/transactions/transfers |
+| Beneficiary | POST /api/beneficiaries |
+| Payment | POST /api/payments |
+| Loan | POST /api/loans/applications |
+| Notification | GET /api/notifications |
+
+The API Gateway will route external requests to their appropriate services.
+
+The exact API contracts will be finalized during individual service development.
+
+---
+
+# 16. DEPLOYMENT ARCHITECTURE
+
+Technologies:
+
+- Docker.
+- Docker Compose.
+- GitHub.
+- GitHub Actions.
+- CI/CD.
+- Cloud Infrastructure.
+
+Deployment objectives:
+
+- Independent service deployment.
+- Environment-specific configuration.
+- Containerized services.
+- Database connectivity.
+- Centralized logging.
+- Application monitoring.
+- Health checks.
+- Automated build and testing.
+- Automated deployment.
+
+---
+
+# 17. COMPLETE PROJECT DIRECTORY STRUCTURE
+
+BankSphere/
+
+├── business-services/
+│   ├── customer-service/
+│   ├── kyc-service/
+│   ├── user-service/
+│   ├── account-service/
+│   ├── ledger-service/
+│   ├── transaction-service/
+│   ├── beneficiary-service/
+│   ├── payment-service/
+│   ├── loan-service/
+│   └── notification-service/
+│
+├── infrastructure/
+│   ├── api-gateway/
+│   ├── service-discovery/
+│   └── config-server/
+│
+├── observability/
+│   ├── prometheus/
+│   ├── grafana/
+│   ├── logging/
+│   └── tracing/
+│
+├── messaging/
+│   └── kafka/
+│
+├── database/
+│   └── initialization/
+│
+├── deployment/
+│   ├── docker/
+│   └── docker-compose.yml
+│
+├── documentation/
+│   ├── architecture/
+│   ├── api/
+│   └── database/
+│
+├── README.md
+└── .gitignore
+
+Every business-service directory will contain an independent Spring Boot Maven application.
+
+The parent directory is the common project workspace and Git repository.
+
+Infrastructure products such as Kafka, PostgreSQL, Redis, Prometheus and Grafana will be configured and run through appropriate deployment configuration rather than treated as Spring Boot applications.
+
+---
+
+# 18. DEVELOPMENT ROADMAP
+
+## Phase 1 – Foundation Services
+
+1. Customer Service.
+2. Account Service.
+3. User/Auth Service.
+4. KYC Service.
+
+## Phase 2 – Financial Core
+
+5. Ledger Service.
+6. Transaction Service.
+7. Beneficiary Service.
+
+## Phase 3 – Banking Operations
+
+8. Payment Service.
+9. Loan Service.
+10. Notification Service.
+
+## Phase 4 – Microservices Infrastructure
+
+11. API Gateway.
+12. Eureka Service Discovery.
+13. Config Server.
+14. Synchronous service communication.
+15. Asynchronous service communication.
+
+## Phase 5 – Advanced Engineering
+
+16. Kafka.
+17. Redis.
+18. AOP.
+19. Advanced logging.
+20. Resilience4j.
+21. Distributed tracing.
+22. Performance monitoring.
+23. Observability.
+
+## Phase 6 – Deployment
+
+24. Docker.
+25. Docker Compose.
+26. CI/CD.
+27. Cloud deployment.
+
+---
+
+# 19. STANDARD DEVELOPMENT PROCESS FOR EACH SERVICE
+
+Before implementing any service, prepare its architecture specification containing:
+
+1. Service purpose.
+2. Business responsibilities.
+3. Explicitly excluded responsibilities.
+4. Entity design.
+5. Entity attributes.
+6. Entity relationships.
+7. Database schema.
+8. API endpoints.
+9. Package architecture.
+10. Implementation roadmap.
+11. Spring Boot concepts required.
+12. External service dependencies.
+13. Communication strategy.
+14. Testing strategy.
+15. Logging and monitoring.
+16. Completion criteria.
+
+Every service will be developed independently first and integrated progressively.
+
+---
+
+# 20. ARCHITECTURAL GOVERNANCE RULES
+
+1. Every service must have a clear business responsibility.
+2. Every business service owns its data.
+3. No direct cross-service database access.
+4. Cross-service communication must use documented APIs or events.
+5. Financial postings must preserve double-entry integrity.
+6. Financial history must be auditable.
+7. Sensitive information must be protected.
+8. Every important business operation must be validated.
+9. Services must support structured logging and health monitoring.
+10. Services must be independently testable and deployable.
+11. Avoid unnecessary duplication of business logic.
+12. Introduce advanced technologies only when there is an architectural requirement.
+
+---
+
+# 21. FIRST IMPLEMENTATION MILESTONE
+
+**Service:** Customer Service
+
+First activities:
+
+1. Generate the Spring Boot application.
+2. Configure PostgreSQL.
+3. Design Customer and related domain entities.
+4. Define attributes and relationships.
+5. Define business rules.
+6. Design APIs.
+7. Prepare the package structure.
+8. Develop registration and profile management.
+9. Implement DTOs and mapping.
+10. Implement validation and global exception handling.
+11. Add search and pagination.
+12. Implement logging and AOP.
+13. Write tests.
+14. Add monitoring and documentation.
+
+Do not start the next service until the current service has met its defined completion criteria.
+
+---
+
+# FINAL ARCHITECTURAL NOTE
+
+BankSphere is an educational enterprise-style banking architecture.
+
+The architecture is intended to teach real-world backend engineering and distributed-system design.
+
+A production banking platform would require further specialist architecture for regulatory compliance, secure identity verification, payment-network integration, fraud detection, disaster recovery, high availability, financial reconciliation, key management and independent security validation.
+
+**BankSphere's guiding principle: Build each service with a clear responsibility, maintain strict data ownership, preserve financial integrity, and integrate services through reliable communication mechanisms.**

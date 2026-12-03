@@ -129,7 +129,7 @@ public class BuildLifecycleAndPlugins {
      *
      * generate-test-resources:
      * Generates test resources.
-     *
+     * 
      * process-test-resources:
      * Processes and copies test resources.
      *
